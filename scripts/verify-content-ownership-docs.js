@@ -18,12 +18,13 @@ const VERIFIERS_SKILL = '.claude/skills/verifiers/SKILL.md';
 // fill CLAUDE.md, lives in the reference files. The contracts that were asserted
 // against CLAUDE.md are asserted against whichever file holds the text now.
 const AGENT_GUIDE = 'AGENTS.md';
+const PATTERN_GUIDE = 'docs/reference/patterns.md';
 const REFERENCE_GUIDES = [
 	'docs/reference/about.md',
 	'docs/reference/css.md',
 	'docs/reference/functions.md',
 	'docs/reference/header.md',
-	'docs/reference/patterns.md',
+	PATTERN_GUIDE,
 	'docs/reference/templates.md',
 ];
 
@@ -114,7 +115,7 @@ const checks = [
 		exclude: [],
 	},
 	{
-		file: 'docs/reference/patterns.md',
+		file: PATTERN_GUIDE,
 		include: [
 			// About proof-first ownership model (Phase A).
 			'thin adapter over the accepted snapshot',
@@ -560,6 +561,22 @@ function verifyRetirementRunbook( contents ) {
 	);
 }
 
+// The pattern and block style lists are written by hand, so hold each one to the
+// files it describes.
+function verifyPatternGuide( guide, patternNames, styleNames ) {
+	for ( const [ heading, actual ] of [
+		[ '## Pattern list', patternNames ],
+		[ '## Block styles', styleNames.map( ( name ) => `is-style-${ name }` ) ],
+	] ) {
+		const section = sectionAfterHeading( guide, heading, /^## /, PATTERN_GUIDE );
+		const listed = [ ...section.matchAll( /^\| `([\w-]+)` \|/gm ) ].map( ( match ) => match[ 1 ] );
+		const missing = actual.filter( ( name ) => ! listed.includes( name ) );
+		const unknown = listed.filter( ( name ) => ! actual.includes( name ) );
+		assert( missing.length === 0, `${ PATTERN_GUIDE } must list ${ missing.join( ', ' ) } under "${ heading }".` );
+		assert( unknown.length === 0, `${ PATTERN_GUIDE } lists ${ unknown.join( ', ' ) } under "${ heading }", but the theme has no such entry.` );
+	}
+}
+
 function main() {
 	const portfolioDocuments = Object.fromEntries( [
 		...Object.keys( portfolioDocumentSections ),
@@ -578,6 +595,15 @@ function main() {
 	assert(
 		fs.readFileSync( path.join( themeRoot, 'CLAUDE.md' ), 'utf8' ).trim() === `@${ AGENT_GUIDE }`,
 		`CLAUDE.md must only import ${ AGENT_GUIDE }. Put the guidance there instead.`
+	);
+
+	const functionsPhp = fs.readFileSync( path.join( themeRoot, 'functions.php' ), 'utf8' );
+	verifyPatternGuide(
+		fs.readFileSync( path.join( themeRoot, PATTERN_GUIDE ), 'utf8' ),
+		fs.readdirSync( path.join( themeRoot, 'patterns' ) )
+			.filter( ( file ) => file.endsWith( '.php' ) )
+			.map( ( file ) => path.basename( file, '.php' ) ),
+		[ ...new Set( [ ...functionsPhp.matchAll( /'(hperkins-[a-z-]+)'\s*=>\s*__\(/g ) ].map( ( match ) => match[ 1 ] ) ) ]
 	);
 
 	for ( const check of checks ) {
@@ -631,6 +657,7 @@ if ( require.main === module ) {
 
 module.exports = {
 	sectionBeforeMarker,
+	verifyPatternGuide,
 	verifyPortfolioOwnershipDocuments,
 	verifyRetirementRunbook,
 };

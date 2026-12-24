@@ -5,6 +5,7 @@ const assert = require( 'node:assert/strict' );
 
 const {
 	sectionBeforeMarker,
+	verifyPatternGuide,
 	verifyPortfolioOwnershipDocuments,
 } = require( '../verify-content-ownership-docs' );
 
@@ -226,6 +227,34 @@ test( 'rejects a prescribed skill unit command that omits either operator regres
 			/SKILL\.md.*shared-library unit-test command/i
 		);
 	}
+} );
+
+test( 'holds the pattern and block style lists to the files they describe', () => {
+	const guide = [
+		'## Pattern list',
+		'| Pattern | Use it for |',
+		'|---|---|',
+		'| `proof-bar` | Status chips |',
+		'## State classes',
+		'| `hp-work__entry` | `is-status-merged` |',
+		'## Block styles',
+		'| `is-style-hperkins-ledger` | Table |',
+		'',
+	].join( '\n' );
+
+	assert.doesNotThrow( () => verifyPatternGuide( guide, [ 'proof-bar' ], [ 'hperkins-ledger' ] ) );
+	assert.throws(
+		() => verifyPatternGuide( guide, [ 'proof-bar', 'work-entry' ], [ 'hperkins-ledger' ] ),
+		/must list work-entry under "## Pattern list"/
+	);
+	assert.throws(
+		() => verifyPatternGuide( guide, [], [ 'hperkins-ledger' ] ),
+		/lists proof-bar under "## Pattern list", but the theme has no such entry/
+	);
+	assert.throws(
+		() => verifyPatternGuide( guide, [ 'proof-bar' ], [ 'hperkins-ledger', 'hperkins-disclosure' ] ),
+		/must list is-style-hperkins-disclosure under "## Block styles"/
+	);
 } );
 
 test( 'requires the agent guide to keep pointing at the verifiers skill', () => {

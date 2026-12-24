@@ -10,7 +10,7 @@ Read the matching file before you change:
 
 - **Colors, sizes, spacing or any other token:** [`DESIGN.md`](DESIGN.md), under Token Names and Size Names.
 - **CSS:** [`docs/reference/css.md`](docs/reference/css.md), for what each stylesheet holds and where a new rule goes.
-- **A pattern or block style:** [`docs/reference/patterns.md`](docs/reference/patterns.md).
+- **A pattern, block style or state class:** [`docs/reference/patterns.md`](docs/reference/patterns.md), which lists them all.
 - **A template, or the words on a page:** [`docs/reference/templates.md`](docs/reference/templates.md), for whether the theme or the database owns each page.
 - **The header or its menu:** [`docs/reference/header.md`](docs/reference/header.md).
 - **The About page:** [`docs/reference/about.md`](docs/reference/about.md).
@@ -46,7 +46,7 @@ Before you run a check, use the `verifiers` skill: [`.claude/skills/verifiers/SK
 
 `DESIGN.md` holds the full set. Always keep these:
 
-- Show status with a word as well as a color.
+- Show status with a word as well as a color. Use the state classes listed in `docs/reference/patterns.md`. A made-up name gets no styling and no warning.
 - A change of status may alter only the rule color, the surface tint and the filled or hollow dot. Padding, rule width and radius stay the same within a component.
 - Keep all text at 12px or larger, including text in SVGs, and long copy at 15px or larger. The header's 8px Digest cue is the only exception.
 - Make prominent action links at least 44px high.
@@ -70,8 +70,9 @@ Before you run a check, use the `verifiers` skill: [`.claude/skills/verifiers/SK
 - Give every new route its own template here. A route served by one of Assembler's templates may load no bundles.
 - Put anything that needs PHP, such as a theme image URL or the current year, in a pattern. Templates and parts are static HTML.
 - Give every pattern header a `Title`, `Slug: hperkins-tokens/<name>`, `Categories: hperkins` and a `Description`.
+- Add each new pattern and block style to the lists in `docs/reference/patterns.md`. `verify-content-ownership-docs.js` fails if one is missing.
 - Build theme image URLs in patterns with `hperkins_tokens_asset_url()`, so a changed file gets a new URL.
-- Use the registered block styles in new markup. The matching `hp-*` classes are there for page bodies already in the database.
+- Use the registered block styles in new markup. The matching `hp-*` classes are there for page bodies already in the database, except that a numbered rule needs both.
 - Keep images in page bodies as editable `wp:image` blocks. `inc/content-images.php` adds the responsive attributes.
 - Keep Query Loop IDs 10, 11 and 12 where they are, and do not reuse them. Filters in `functions.php` depend on them.
 - Git ignores new files in `assets/screenshots/` unless `.gitignore` names them.

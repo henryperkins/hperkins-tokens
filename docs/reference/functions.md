@@ -75,7 +75,8 @@ On `init` (prio 9), `functions.php` registers the **`hperkins` pattern
 category** and block styles — `core/button`:
 `secondary`/`ghost`/`accent`/`link`; `core/quote`: `imladris`.
 
-The same hook registers the six component styles, such as `hperkins-proof-card`.
+The same hook registers the six component styles listed under
+[Block styles](patterns.md#block-styles).
 
 ## Cache-busting and version numbers
 
