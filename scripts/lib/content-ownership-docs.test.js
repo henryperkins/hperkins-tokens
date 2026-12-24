@@ -12,16 +12,26 @@ const themeRoot = path.join( __dirname, '..', '..' );
 const verifiersSkill = '.claude/skills/verifiers/SKILL.md';
 
 // Documents that own the WCUS phase-gate section and its operator command list.
-// CLAUDE.md handed this role to the skill when the Commands section moved.
 const phaseGateFiles = [
 	verifiersSkill,
 	'readme.txt',
 	'docs/design-system/INDEX.md',
 ];
 
-// Everything supplied to the verifier. CLAUDE.md is still scanned for guidance
-// that contradicts the phase gate, so it stays in the fixture.
-const documentFiles = [ ...phaseGateFiles, 'CLAUDE.md' ];
+// The agent guide and its reference files. They do not own the phase gate, but
+// each one is scanned for guidance that contradicts it.
+const guidanceFiles = [
+	'AGENTS.md',
+	'docs/reference/about.md',
+	'docs/reference/css.md',
+	'docs/reference/functions.md',
+	'docs/reference/header.md',
+	'docs/reference/patterns.md',
+	'docs/reference/templates.md',
+];
+
+// Everything supplied to the verifier.
+const documentFiles = [ ...phaseGateFiles, ...guidanceFiles ];
 
 function readDocuments() {
 	return Object.fromEntries( documentFiles.map( ( file ) => [
@@ -150,8 +160,20 @@ test( 'detects contradictory guidance when dotted tokens appear inside the sente
 		'A theme deploy of v0.3.58 updates production database-owned bodies.',
 		'A theme deploy documented at https://example.test/guide updates production database-owned bodies.',
 	] ) {
-		const mutated = { ...documents, 'CLAUDE.md': `${ documents[ 'CLAUDE.md' ] }\n${ sentence }\n` };
+		const mutated = { ...documents, 'AGENTS.md': `${ documents[ 'AGENTS.md' ] }\n${ sentence }\n` };
 		assert.throws( () => verifyPortfolioOwnershipDocuments( mutated ), /contradictory/i );
+	}
+} );
+
+test( 'scans every guidance file for contradictions, wrapped list items included', () => {
+	const documents = readDocuments();
+	const guidance = '- A theme\n  deploy also updates the production\n  database-owned bodies.';
+	for ( const file of guidanceFiles ) {
+		const mutated = { ...documents, [ file ]: `${ documents[ file ] }\n${ guidance }\n` };
+		assert.throws(
+			() => verifyPortfolioOwnershipDocuments( mutated ),
+			( error ) => error.message.startsWith( `${ file } contains contradictory theme deploy guidance` )
+		);
 	}
 } );
 
@@ -159,7 +181,7 @@ test( 'accepts does-not negation in snapshot publication guidance', () => {
 	const documents = readDocuments();
 	const mutated = {
 		...documents,
-		'CLAUDE.md': `${ documents[ 'CLAUDE.md' ] }\nA snapshot refresh does not happen before the production body is published.\n`,
+		'AGENTS.md': `${ documents[ 'AGENTS.md' ] }\nA snapshot refresh does not happen before the production body is published.\n`,
 	};
 	assert.doesNotThrow( () => verifyPortfolioOwnershipDocuments( mutated ) );
 } );
@@ -206,11 +228,11 @@ test( 'rejects a prescribed skill unit command that omits either operator regres
 	}
 } );
 
-test( 'requires CLAUDE.md to keep pointing at the extracted verifiers skill', () => {
-	const claude = fs.readFileSync( path.join( themeRoot, 'CLAUDE.md' ), 'utf8' );
+test( 'requires the agent guide to keep pointing at the verifiers skill', () => {
+	const guide = fs.readFileSync( path.join( themeRoot, 'AGENTS.md' ), 'utf8' );
 	assert.ok(
-		claude.includes( verifiersSkill ),
-		'CLAUDE.md must name the skill that now owns the verifier command reference.'
+		guide.includes( verifiersSkill ),
+		'AGENTS.md must name the skill that owns the verifier command reference.'
 	);
 	assert.ok(
 		fs.existsSync( path.join( themeRoot, verifiersSkill ) ),

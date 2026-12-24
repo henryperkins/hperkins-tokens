@@ -62,7 +62,7 @@
           "style.css"
         ],
         "createdAt": "2026-09-07T01:27:24.558Z",
-        "reason": "CLAUDE.md Council header typography-floor exemption explicitly pins the Digest cue at 8px; verify-header.js enforces it."
+        "reason": "The Council header typography-floor exemption (docs/reference/header.md) explicitly pins the Digest cue at 8px; verify-header.js enforces it."
       },
       {
         "rule": "design-system-font-size",

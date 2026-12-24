@@ -9,11 +9,23 @@ const { SOURCE_UNIT_TEST_FILES } = require( './lib/source-unit-test-files' );
 const themeRoot = path.join( __dirname, '..' );
 
 // The verifier command reference, the shared-library unit-test command, and the
-// WCUS phase gate moved out of CLAUDE.md into this skill (0.3.58). CLAUDE.md now
-// carries only a pointer to it, so the contracts that used to be asserted
-// against CLAUDE.md are asserted here instead. The file is tracked precisely so
-// that pointer resolves in a fresh clone and in CI.
+// WCUS phase gate live in this skill (0.3.58). The agent guide carries only a
+// pointer to it. The file is tracked precisely so that pointer resolves in a
+// fresh clone and in CI.
 const VERIFIERS_SKILL = '.claude/skills/verifiers/SKILL.md';
+
+// The one agent guide. It holds the rules; the detail behind them, which used to
+// fill CLAUDE.md, lives in the reference files. The contracts that were asserted
+// against CLAUDE.md are asserted against whichever file holds the text now.
+const AGENT_GUIDE = 'AGENTS.md';
+const REFERENCE_GUIDES = [
+	'docs/reference/about.md',
+	'docs/reference/css.md',
+	'docs/reference/functions.md',
+	'docs/reference/header.md',
+	'docs/reference/patterns.md',
+	'docs/reference/templates.md',
+];
 
 function assert( condition, message ) {
 	if ( ! condition ) {
@@ -65,48 +77,73 @@ const checks = [
 		],
 	},
 	{
-		file: 'CLAUDE.md',
+		file: AGENT_GUIDE,
+		include: [
+			'PRODUCT.md',
+			'DESIGN.md',
+			'.impeccable/design.json',
+			'verify-impeccable-artifacts.js',
+			// The routes to the detail. Without these, the guide could silently
+			// lose its only way to the reference files and the verifier list.
+			...REFERENCE_GUIDES,
+			VERIFIERS_SKILL,
+		],
+		exclude: [],
+	},
+	{
+		file: 'docs/reference/css.md',
+		include: [
+			'hp-action-rail',
+			'.hp-about-template` selector anymore',
+		],
+		exclude: [
+			// Retired: the pages-sheet scope list without About — the About
+			// page layer lives in assets/imladris-pages.css now.
+			/design\s+system\s+\(ai-enablement\s+essay,\s+contact,\s+work\s+index,\s+job-placement\s+digest\)/,
+		],
+	},
+	{
+		file: 'docs/reference/header.md',
+		include: [
+			'[hperkins_council_header]',
+			'inc/council-header.php',
+			'content/nav-snapshots/nav-237.html',
+			'closed|work|writing|search|drawer',
+			'verify-header.js',
+		],
+		exclude: [],
+	},
+	{
+		file: 'docs/reference/patterns.md',
+		include: [
+			// About proof-first ownership model (Phase A).
+			'thin adapter over the accepted snapshot',
+			'scripts/verify-ai-enablement-source.js',
+		],
+		exclude: [
+			// Retired: about-resume listed among the reusable full-page seeds.
+			/`\/about\/`,\s+`\/work\/`,\s+and\s+`\/ai-enablement\/`\s+content\s+patterns/,
+			// Retired: ai-enablement listed beside work-index as a reusable seed.
+			/The\s+`\/work\/`\s+and\s+`\/ai-enablement\/`\s+content\s+patterns\s+are\s+reusable\s+seeds/,
+		],
+	},
+	{
+		file: 'docs/reference/templates.md',
 		include: [
 			'content/page-snapshots/',
 			'content/page-snapshots/job-placement-digest.html',
 			'content/page-snapshots/placement-method-evidence.html',
 			'content/page-snapshots/work-flavor-agent-demo.html',
 			'theme-owned `wapuu-home-hero` pattern',
-			'hp-action-rail',
-			'[hperkins_council_header]',
-			'inc/council-header.php',
-			'content/nav-snapshots/nav-237.html',
-			'closed|work|writing|search|drawer',
-			'verify-header.js',
 			// About proof-first ownership model (Phase A).
 			'content/page-drafts/about.html',
-			'thin adapter over the accepted snapshot',
-			'scripts/verify-ai-enablement-source.js',
 			'--page=about',
-			'.hp-about-template` selector anymore',
-			'PRODUCT.md',
-			'DESIGN.md',
-			'.impeccable/design.json',
-			'verify-impeccable-artifacts.js',
-			// The pointer that replaced the extracted Commands section. Without
-			// this, CLAUDE.md could silently lose its only route to the
-			// verifier reference.
-			VERIFIERS_SKILL,
 		],
 		exclude: [
-			/page-ai-enablement\.html is a \*\*shadow template\*\*/i,
-			// Retired: about-resume listed among the reusable full-page seeds.
-			/`\/about\/`, `\/work\/`, and `\/ai-enablement\/` content patterns/,
-			// Retired: ai-enablement listed beside work-index as a reusable seed.
-			/The `\/work\/` and `\/ai-enablement\/` content patterns are reusable seeds/,
-			// Retired: the pages-sheet scope list without About — the About
-			// page layer lives in assets/imladris-pages.css now.
-			/design system \(ai-enablement essay, contact, work index, job-placement digest\)/,
+			/page-ai-enablement\.html\s+is\s+a\s+\*\*shadow\s+template\*\*/i,
 		],
 	},
 	{
-		// Verifier names that used to be asserted against CLAUDE.md's Commands
-		// section and now live in the skill.
 		file: VERIFIERS_SKILL,
 		include: [
 			'verify-prominent-actions.js',
@@ -193,11 +230,9 @@ const portfolioDocumentSections = {
 	},
 };
 
-// Documents that no longer own the phase-gate section but still describe the
+// Documents that do not own the phase-gate section but still describe the
 // adapter, snapshot, and deployment model well enough to contradict it.
-// CLAUDE.md kept all of that in its Architecture notes when the Commands
-// section moved to the skill, so it must stay under contradiction scanning.
-const contradictionOnlyDocuments = [ 'CLAUDE.md' ];
+const contradictionOnlyDocuments = [ AGENT_GUIDE, ...REFERENCE_GUIDES ];
 
 const portfolioOperatorCommands = [
 	'node scripts/verify-resume-route.js --source-only',
@@ -323,7 +358,9 @@ function assertOrderedPatterns( value, patterns, message ) {
 function sentences( contents ) {
 	const protectedDot = '\u0000';
 	return ( contents
-		.replace( /\r?\n/g, ' ' )
+		// Any run of whitespace: a wrapped list item continues on an indented
+		// line, and a line break alone would leave three spaces mid-phrase.
+		.replace( /\s+/g, ' ' )
 		.replace( /\.(?=\S)/g, protectedDot )
 		.match( /[^.!?]+(?:[.!?]+|$)/g ) || [] )
 		.map( ( sentence ) => sentence.replaceAll( protectedDot, '.' ) );
@@ -536,6 +573,12 @@ function main() {
 		path.join( themeRoot, 'docs', 'runbooks', '2026-08-20-wcus-event-copy-retirement.md' ),
 		'utf8'
 	) );
+
+	// Two full copies of the guidance drifted apart once already.
+	assert(
+		fs.readFileSync( path.join( themeRoot, 'CLAUDE.md' ), 'utf8' ).trim() === `@${ AGENT_GUIDE }`,
+		`CLAUDE.md must only import ${ AGENT_GUIDE }. Put the guidance there instead.`
+	);
 
 	for ( const check of checks ) {
 		const filePath = path.join( themeRoot, check.file );

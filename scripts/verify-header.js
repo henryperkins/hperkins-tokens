@@ -35,8 +35,8 @@ const WORK_LABELS = [
 ];
 const WRITING_LABELS = [ 'AI Enablement', 'Essays', 'Job Placement Digest' ];
 // The one Council value that sits below the site-wide 12px type floor by
-// deliberate, documented exemption (see CLAUDE.md). It is pinned here so the
-// exemption stays a decision rather than drift.
+// deliberate, documented exemption (see docs/reference/header.md). It is pinned
+// here so the exemption stays a decision rather than drift.
 const SUB_FLOOR_TYPE = {
 	'.hp-council-digest-cue': 8,
 };
