@@ -58,18 +58,18 @@ node scripts/verify-typography.js --source-only
 node scripts/verify-content-ownership-docs.js
 ```
 
-These source contracts run in CI on every push (the badge above). Main and release-tag pushes also compare the two allowlisted production bodies with their committed snapshots through the public integrity endpoint. The remaining verifiers need a browser or a WordPress database and are run against a real install:
+These source contracts run in CI on every push (the badge above). Main and release-tag pushes also compare the three allowlisted production bodies with their committed snapshots through the public integrity endpoint. The remaining verifiers need a browser or a WordPress database and are run against a real install:
 
 ```bash
 export HPERKINS_ORIGIN=https://hperkins.blog
 node scripts/verify-header.js              # drives Chrome against the rendered site
-node scripts/verify-deployed-content-ownership.js # production digest + appendix vs committed mirrors
+node scripts/verify-deployed-content-ownership.js # production About, digest + appendix vs committed mirrors
 
 export HPERKINS_WP_PATH=/absolute/path/to/wordpress
 node scripts/verify-content-ownership.js   # WP-CLI: live page bodies vs tracked snapshots
 ```
 
-The full fourteen-script suite, the environment variables each one needs, and the architecture notes are in [`CLAUDE.md`](CLAUDE.md).
+The full list of checks, with the environment variables each one needs, is in the [`verifiers` skill](.claude/skills/verifiers/SKILL.md). [`AGENTS.md`](AGENTS.md) has the rules for working on the theme and links to the architecture notes.
 
 ## Requirements
 
@@ -81,14 +81,17 @@ The full fourteen-script suite, the environment variables each one needs, and th
 
 | Path | What it holds |
 |---|---|
+| `AGENTS.md` | The guide for AI agents and contributors; `CLAUDE.md` imports it |
 | `theme.json` | The single source of truth for every design token |
 | `style.css` | Hand-authored component CSS, aliased onto the generated token variables |
+| `assets/c/` | Component bundles that load only on pages that use them |
 | `assets/imladris-pages.css` | Page-layout CSS for designs pulled from the design system, plus the whole blog surface (postcards, journal grids, pagination, reader hero) |
 | `inc/council-header.php` | Server-rendered Condensed Council header |
 | `patterns/` | Design-system components (`imladris-*`) and content/section patterns |
 | `templates/`, `parts/` | Block templates and template parts |
 | `content/page-snapshots/` | Tracked mirrors of the database-owned page bodies |
 | `scripts/` | Dependency-free verifiers (Node built-ins; no `npm install`) |
+| `docs/reference/` | How the CSS, patterns, templates, header, About page and `functions.php` work |
 | `docs/design-system/` | Provenance and the design-system → theme mapping |
 
 ## Licence and changelog

@@ -91,7 +91,7 @@ in this repo). Per the review:
 
 After the body edits: `node scripts/export-page-snapshots.js`, then
 `node scripts/verify-content-ownership.js`, and bump the pinned `?v=` only if
-an upload was replaced in place (per CLAUDE.md).
+an upload was replaced in place (see `docs/reference/patterns.md`).
 
 ## 4. Make sure the new templates actually resolve
 

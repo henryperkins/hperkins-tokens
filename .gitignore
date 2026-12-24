@@ -61,4 +61,14 @@ coverage/
 
 # Playwright MCP / browser automation session artifacts (local dev only)
 .playwright-mcp/
+
+# Local audits, screenshots, mockups and backups (local dev only)
+/output/
+
+# Third-party agent skills installed on one machine, with their lock file and
+# notes. The shared verifiers skill in .claude/skills/ stays tracked.
+/.agents/
+/.claude/skills/transitions-*
+/skills-lock.json
+/transitions/
 docs/blogdocs/**

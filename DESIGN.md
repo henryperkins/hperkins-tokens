@@ -286,6 +286,58 @@ The palette is a natural archive: warm paper, botanical action, river-blue evide
 - **Rust Danger** (#9C4A33): the invalid-state color. It stays local to the affected field or message.
 - **Ink Pending** (#6E7A6E): a neutral unresolved state, always accompanied by its written label and hollow mark.
 
+### Token Names
+
+Every color in this file's front matter has other names in WordPress. Block attributes take the
+palette slug, as in `"textColor":"ink-900"`. Stylesheets use the role variable, or
+`--wp--preset--color--<slug>` where the table has none.
+
+| Name here | Palette slug | Role variable |
+|---|---|---|
+| `primary` | `green-700` | `--wp--custom--brand--default` |
+| `primary-hover` | `green-800` | `--wp--custom--brand--hover` |
+| `primary-press` | `green-900` | `--wp--custom--brand--press` |
+| `primary-subtle` | `green-050` | `--wp--custom--brand--subtle` |
+| `secondary` | `river-500` | `--wp--custom--artifact-link` |
+| `secondary-light` | `river-200` | none |
+| `secondary-subtle` | `river-100` | none |
+| `tertiary` | `gold-500` | `--wp--custom--rule--gold` |
+| `tertiary-hover` | `gold-600` | `--wp--custom--accent--hover` |
+| `tertiary-focus` | `gold-700` | `--wp--custom--accent--press` |
+| `tertiary-deep` | `gold-800` | none |
+| `tertiary-subtle` | `gold-100` | `--wp--custom--accent--subtle` |
+| `page` | `parchment-100` | `--wp--custom--surface--page` |
+| `raised` | `parchment-50` | `--wp--custom--surface--card` |
+| `sunken` | `parchment-200` | `--wp--custom--surface--sunken` |
+| `cool` | `mist-100` | `--wp--custom--surface--cool` |
+| `inverse` | `twilight-800` | `--wp--custom--surface--inverse` |
+| `inverse-deep` | `twilight-900` | none |
+| `text-strong` | `ink-900` | `--wp--custom--text--strong` |
+| `text-body` | `ink-700` | `--wp--custom--text--body` |
+| `text-muted` | `ink-500` | `--wp--custom--text--muted` |
+| `text-disabled` | `ink-300` | `--wp--custom--text--disabled` |
+| `text-inverse` | `parchment-50` | `--wp--custom--text--inverse` |
+| `border-hair` | `parchment-300` | `--wp--custom--border--hair` |
+| `border-soft` | `mist-200` | `--wp--custom--border--soft` |
+| `status-done` | `green-500` | `--wp--custom--status--done` |
+| `status-review` | `amber` | `--wp--custom--status--review` |
+| `status-pending` | `ink-400` | `--wp--custom--status--pending` |
+| `danger` | `rust` | `--wp--custom--feedback--danger` |
+
+Some jobs have a variable of their own, even where the value repeats one above:
+
+- Focus outlines use `--wp--preset--color--gold-700`.
+- Links use `--wp--custom--text--link`, the same value as `primary`.
+- Small gold text uses `--wp--custom--text--accent` (#7A5C1E). It has no palette slug, so a block
+  attribute cannot set it.
+- The surface behind a state uses `--wp--custom--surface--done`, `--wp--custom--surface--review`, or
+  `--wp--custom--surface--pending`.
+- Text on those surfaces uses `--wp--custom--on--done`, `--wp--custom--on--review`, or
+  `--wp--custom--on--pending`.
+
+The palette also has shades with no name here, such as `green-600`. Assembler's `theme-1` to
+`theme-5` colors do not exist in this theme.
+
 ### Named Rules
 
 **The Gold Signal Rule.** Mallorn Gold marks focus, active position, review, or a deliberate accent; it does not become a broad decorative fill.
@@ -322,6 +374,36 @@ The roles name the jobs; `typography.scale` in the frontmatter is the ramp itsel
 `theme.json` font-size presets step for step — fixed steps at 12, 13, 15, 17, 19, 22, and 28px,
 then four fluid heading clamps at 24–36, 32–48, 40–64, and 48–88px. Authors choose from that ramp
 and nothing else: the editor offers no arbitrary type size.
+
+### Size Names
+
+| Role here | Font-size slug | `font` shorthand variable |
+|---|---|---|
+| `display` | `5xl` | `--wp--custom--type--hero` |
+| `page-title` | `4xl` | `--wp--custom--type--h-1` |
+| `headline` | `3xl` | `--wp--custom--type--h-2` |
+| `title` | `2xl` | `--wp--custom--type--h-3` |
+| `body` | `md` | `--wp--custom--type--body` |
+| `ui` | `base` | `--wp--custom--type--ui` |
+| `label` | `xs` | `--wp--custom--type--meta` |
+| `mono` | `sm` | `--wp--custom--type--mono` |
+| `control`, `link-control` | `base` | none |
+| `status` | `xs` | none |
+
+WordPress adds hyphens when it turns a token name into a CSS variable or class: between a digit and
+a letter, and before a capital.
+
+| In `theme.json` | In CSS |
+|---|---|
+| font size `4xl` | `--wp--preset--font-size--4-xl`, `.has-4-xl-font-size` |
+| font size `2xs` | `--wp--preset--font-size--2-xs`, `.has-2-xs-font-size` |
+| `custom.type.h1` | `--wp--custom--type--h-1` |
+| `custom.artifactLink` | `--wp--custom--artifact-link` |
+| color `green-050` | `--wp--preset--color--green-050` (already hyphenated, so unchanged) |
+
+The unhyphenated CSS names do not exist. Using one raises no error; the property falls back to its
+inherited or initial value. Block attributes and `theme.json` references keep the slug as written:
+`"fontSize":"4xl"` and `var:preset|font-size|4xl`.
 
 ### Named Rules
 
